@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X 侧栏</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app">
+    <header id="toolbar" aria-label="浏览工具栏">
+      <button id="back" data-act="back" title="后退 · Alt + ←" aria-label="后退" disabled><i data-icon="back"></i></button>
+      <button id="forward" data-act="forward" title="前进 · Alt + →" aria-label="前进" disabled><i data-icon="forward"></i></button>
+      <form id="search-form" role="search">
+        <i data-icon="search"></i>
+        <input id="query" type="text" placeholder="搜索 X 或粘贴链接" aria-label="搜索 X、打开账号或链接" title="关键词、@用户名、帖子 ID、X 或 Twitter 链接 · Alt + K" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="4096">
+        <button type="submit" id="submit" aria-label="打开" title="打开 · Enter"><i data-icon="enter"></i></button>
+      </form>
+      <button id="save" data-act="save" aria-pressed="false" title="加入稍后读 · Alt + S" aria-label="加入稍后读" hidden><i data-icon="star"></i></button>
+      <button id="focus" data-act="focus" title="专注模式 · Alt + F" aria-label="专注模式"><i data-icon="focus"></i></button>
+      <button id="hide" data-act="hide" title="隐藏 / 恢复 · Esc" aria-label="临时隐藏"><i data-icon="mask"></i></button>
+      <button id="more" data-act="more" title="更多选项" aria-label="更多选项" aria-controls="menu" aria-expanded="false"><i data-icon="more"></i></button>
+      <div id="progress" hidden></div>
+    </header>
+
+    <section id="stage" aria-label="X 浏览区域">
+      <canvas id="screen" width="1" height="1" aria-label="X 官方网页画面，单击后可输入"></canvas>
+      <textarea id="ime" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="输入到 X 网页，Shift + Tab 返回工具栏"></textarea>
+      <div id="click" aria-hidden="true"></div>
+
+      <section id="welcome" class="panel-view" aria-label="X 快速访问" hidden>
+        <div class="welcome-inner">
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 420 224" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0">
+                  <stop stop-color="#528cff" stop-opacity=".08"/><stop offset=".38" stop-color="#539dff"/>
+                  <stop offset=".8" stop-color="#59ddff"/><stop offset="1" stop-color="#5d86fb" stop-opacity=".1"/>
+                </linearGradient>
+                <linearGradient id="beam" x1="0" y1="1" x2="1" y2=".25">
+                  <stop stop-color="#3486ff"/><stop offset="1" stop-color="#7ce9ff"/>
+                </linearGradient>
+                <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="7.5" cy="7.5" r=".8" fill="currentColor" opacity=".25"/></pattern>
+              </defs>
+              <rect width="420" height="224" fill="url(#dots)" opacity=".55"/>
+              <g stroke="url(#orbit)" transform="rotate(-19 210 112)">
+                <ellipse cx="210" cy="112" rx="260" ry="76" opacity=".18"/>
+                <ellipse cx="210" cy="112" rx="249" ry="69" opacity=".28"/>
+                <ellipse cx="210" cy="112" rx="238" ry="62" opacity=".7"/>
+                <ellipse cx="210" cy="112" rx="227" ry="55" opacity=".23"/>
+                <ellipse cx="210" cy="112" rx="215" ry="48" opacity=".28"/>
+                <ellipse cx="210" cy="112" rx="204" ry="41" opacity=".13"/>
+                <path d="M-6 139C31 163 93 173 170 174" stroke-width="1.6"/>
+              </g>
+              <g fill="#77d7ff"><circle cx="334" cy="118" r="3"/><circle cx="80" cy="99" r="2.5"/><circle cx="128" cy="46" r="1.7"/><circle cx="282" cy="179" r="1.4"/></g>
+              <path fill="url(#beam)" d="M163 161 245 63h14l-82 98Z"/>
+              <path fill="currentColor" fill-rule="evenodd" d="M161 63h32l69 98h-32L161 63Zm18 9 56 80h9l-56-80Z"/>
+            </svg>
+          </div>
+          <div class="start-content">
+            <h1>在侧栏浏览 X</h1>
+            <p>登录查看时间线，或直接打开公开主页。</p>
+            <button class="primary" data-go="login">登录 X<i data-icon="arrow"></i></button>
+            <button class="original" data-act="original">查看 X 原网页<i data-icon="forward"></i></button>
+            <div class="quick-head">快速访问</div>
+            <div class="quick-links">
+              <button data-url="https://x.com/github"><span class="avatar git"><i data-icon="git"></i></span><strong>GitHub</strong><span>@github</span><i data-icon="forward"></i></button>
+              <button data-url="https://x.com/code"><span class="avatar code"><i data-icon="code"></i></span><strong>VS Code</strong><span>@code</span><i data-icon="forward"></i></button>
+              <button data-url="https://x.com/nasa"><span class="avatar space"><i data-icon="orbit"></i></span><strong>NASA</strong><span>@NASA</span><i data-icon="forward"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="overlay" class="panel-view" role="status" aria-live="polite">
+        <div class="state-icon"><i data-icon="desktop"></i></div>
+        <h2 id="headline">正在连接 X</h2>
+        <p id="message">正在启动专用浏览器…</p>
+        <div class="loader"></div>
+        <div class="actions">
+          <button id="retry" class="primary" data-act="retry" hidden>重新连接</button>
+          <button id="rehome" data-go="home" hidden>返回主页</button>
+          <button id="login-fallback" data-act="window" hidden>用专用窗口登录</button>
+        </div>
+      </section>
+      <button id="exit-focus" data-act="focus" title="退出专注 · Alt + F" aria-label="退出专注" hidden><i data-icon="restore"></i></button>
+    </section>
+
+    <div id="login-tip" hidden>
+      <span>登录遇到问题？</span><button data-act="reload">刷新</button><button data-act="window"><i data-icon="window"></i>专用窗口登录</button>
+    </div>
+    <nav id="dock" aria-label="快速导航">
+      <button data-go="home" title="X 主页"><i data-icon="home"></i><span>主页</span></button>
+      <button data-go="explore" title="探索"><i data-icon="explore"></i><span>探索</span></button>
+      <button data-go="notifications" id="notifications" title="通知"><i data-icon="bell"></i><span>通知</span></button>
+      <button data-go="bookmarks" title="X 账号中的书签"><i data-icon="book"></i><span>书签</span></button>
+      <span class="separator"></span>
+      <button data-act="library" id="library-btn" title="本机稍后读" aria-controls="library" aria-expanded="false"><i data-icon="later"></i><span>稍后读</span><small id="count" hidden></small></button>
+    </nav>
+
+    <section class="popover" id="suggest" hidden aria-label="快速打开">
+      <button id="match" data-act="match" hidden><i data-icon="search"></i><span id="suggest-text"></span><i data-icon="enter"></i></button>
+      <div id="search-help">
+        <div class="subheading">输入后按 Enter</div>
+        <button data-example="@github"><i data-icon="profile"></i>打开账号<span>@github</span></button>
+        <button data-example="#TypeScript"><i data-icon="search"></i>搜索话题<span>#TypeScript</span></button>
+        <button data-example="https://x.com/jack/status/20"><i data-icon="post"></i>打开帖子<span>链接或帖子 ID</span></button>
+      </div>
+      <div id="suggest-saved"></div>
+    </section>
+
+    <section class="popover" id="menu" aria-label="更多选项" hidden>
+      <button data-act="reload"><i data-icon="refresh"></i>刷新网页<kbd>Alt R</kbd></button>
+      <button data-act="copy"><i data-icon="copy"></i>复制当前链接</button>
+      <button data-act="outside"><i data-icon="outside"></i>在系统浏览器打开</button>
+      <hr>
+      <button data-act="focus"><i data-icon="focus"></i>专注模式<kbd>Alt F</kbd></button>
+      <button data-act="appearance"><i data-icon="display"></i>显示设置<i data-icon="forward"></i></button>
+      <button data-act="hide"><i data-icon="mask"></i>临时隐藏<kbd>Esc</kbd></button>
+      <hr>
+      <button data-go="notifications" id="menu-notifications"><i data-icon="bell"></i>通知</button>
+      <button data-go="login"><i data-icon="profile"></i>登录 X</button>
+      <button data-act="window" title="关闭后台浏览器，在同一专用配置的独立窗口完成登录"><i data-icon="window"></i>用专用窗口登录</button>
+      <button data-act="stop" class="danger"><i data-icon="power"></i>关闭后台浏览器</button>
+    </section>
+
+    <section class="popover" id="appearance" aria-label="显示设置" hidden>
+      <div class="pop-heading"><button data-act="more" aria-label="返回更多选项"><i data-icon="back"></i></button><strong>显示设置</strong><button data-act="reset">重置</button></div>
+      <p class="pref-label">网页配色</p>
+      <div class="segments" role="group" aria-label="网页配色">
+        <button data-theme="dark">深色</button><button data-theme="light">浅色</button><button data-theme="auto">跟随 Orca</button>
+      </div>
+      <div class="row"><span>网页缩放</span><div class="stepper"><button data-act="smaller" aria-label="缩小"><i data-icon="minus"></i></button><output id="zoom">100%</output><button data-act="larger" aria-label="放大"><i data-icon="plus"></i></button></div></div>
+      <label for="brightness" class="row">亮度<output id="level">100%</output></label>
+      <input type="range" min="30" max="100" value="100" id="brightness">
+      <label class="row">灰度显示<input type="checkbox" id="grayscale" role="switch"></label>
+    </section>
+
+    <section id="library" class="panel-view" aria-label="本机稍后读" hidden>
+      <div class="library-top"><h2>稍后读</h2><span id="total"></span><button data-act="library" aria-label="关闭稍后读"><i data-icon="close"></i></button></div>
+      <div id="filter-bar"><i data-icon="search"></i><input type="search" id="filter" placeholder="筛选本机收藏" aria-label="筛选本机收藏" autocomplete="off"></div>
+      <div id="saved-list"></div>
+      <div id="empty"><i data-icon="later"></i><strong id="empty-title">还没有收藏</strong><p id="empty-detail">打开帖子、账号或搜索结果，点工具栏的星标保存到本机。</p></div>
+      <p class="library-note">仅保存在本机，与 X 书签分开。</p>
+    </section>
+
+    <section id="confirm" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <div>
+        <i data-icon="window"></i><h2 id="confirm-title">在专用窗口登录</h2>
+        <p>侧栏将暂停。请在新窗口的 x.com 完成登录，然后关闭该窗口，侧栏会自动重新连接。</p>
+        <p>窗口与侧栏共用专用配置。请先保存未发送的内容。隐藏快捷键只作用于侧栏。</p>
+        <div class="actions"><button data-act="cancel">取消</button><button class="primary" data-act="confirm">打开登录窗口</button></div>
+      </div>
+    </section>
+    <aside id="notice" role="status" aria-live="polite" hidden>
+      <span id="notice-text"></span>
+      <input id="copy-value" readonly hidden aria-label="当前链接">
+      <button id="notice-open" data-act="link" hidden>打开</button>
+      <button data-act="dismiss" aria-label="关闭提示"><i data-icon="close"></i></button>
+    </aside>
+  </main>
+  <div id="mask" hidden tabindex="-1" aria-label="已隐藏，按 Esc 恢复"><pre id="mask-text"></pre></div>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

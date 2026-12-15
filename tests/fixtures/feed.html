@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#020305;color:#edf0f4;font:15px/1.55 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:22px;padding:13px 18px;font-weight:700;font-size:18px;border-bottom:1px solid #20242b}
+header span{margin-left:auto;font-size:12px;color:#8894a3;font-weight:400}
+header svg{width:22px}
+article{padding:16px 17px 8px;border-bottom:1px solid #262930}
+.who{display:flex;align-items:center;gap:11px}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-content:center;background:linear-gradient(155deg,#85f9f5,#437fb6 49%,#072848);font-weight:800;font-size:20px}
+.who div:last-of-type{margin-left:auto;color:#78838f}
+small{font-size:14px;color:#8795a2}
+b{font-weight:650}
+p{margin:13px 0;font-size:17px;line-height:1.56;text-wrap:pretty}
+.tag{color:#56b2fa}
+#view{overflow:hidden;border-radius:18px;margin:14px 0;background:#10254b}
+#view svg{display:block;width:100%}
+.date{font-size:13px;color:#818d9a;padding-bottom:12px;border-bottom:1px solid #262930}
+.date strong{color:#edf0f4;font-weight:500}
+.tools{display:flex;align-items:center;justify-content:space-between;color:#909eac;font-size:13px;padding:12px 1px 5px}
+.tools span{display:flex;gap:6px;align-items:center}
+.tools svg{fill:none;stroke:currentColor;stroke-width:1.6;width:19px;height:19px;stroke-linejoin:round;stroke-linecap:round}
+.reply{display:flex;gap:10px;font-size:14px;}
+.reply .avatar{background:linear-gradient(145deg,#ebbd80 35%,#cc7469 60%,#793623);flex:none;width:35px;height:35px}
+.reply p{font-size:15px;line-height:1.55;margin:2px 0}
+</style>
+<body>
+<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>帖子<span>演示内容</span></header>
+<article>
+<div class="who"><div class="avatar">◒</div><div><b>折线实验室</b><br><small>@polyline_demo</small></div><div>•••</div></div>
+<p>用几条曲线画了一座会呼吸的山。<br>把海拔映射到颜色，风速映射到线条间距。天黑后，星星就亮了。</p>
+<span class="tag">#创意编程　#SVG</span>
+<div id="view">
+<svg viewBox="0 0 350 213" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="sky" x2=".05" y2="1">
+    <stop stop-color="#071431"/><stop offset=".42" stop-color="#174a76"/><stop offset=".68" stop-color="#48bacc"/><stop offset="1" stop-color="#8ee8e9"/>
+  </linearGradient>
+  <radialGradient id="light"><stop stop-color="#cafcff" stop-opacity=".43"/><stop offset="1" stop-color="#c7e9fe" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="350" height="213" fill="url(#sky)"/>
+<circle cx="244" cy="87" r="99" fill="url(#light)"/>
+<circle cx="244" cy="87" r="28" fill="#e5faff"/>
+<g id="stars"></g><g id="range"></g>
+</svg>
+</div>
+<div class="date">上午 9:32 · 10月17日　·　<strong>1,248</strong> 次查看</div>
+<div class="tools">
+  <span><svg viewBox="0 0 24 24"><path d="M4 4h12a6 6 0 0 1 6 6v1a6 6 0 0 1-6 6h-3l-6 4v-4a6 6 0 0 1-5-6V6a2 2 0 0 1 2-2Z"/></svg>8</span>
+  <span><svg viewBox="0 0 24 24"><path d="m2 8 4-4 4 4M6 4v12a3 3 0 0 0 3 3h4M22 16l-4 4-4-4m4 4V8a3 3 0 0 0-3-3h-4"/></svg>21</span>
+  <span><svg viewBox="0 0 24 24"><path d="M12 21C8 18 2 14 2 8c0-5 7-7 10-2 3-5 10-3 10 2 0 6-6 10-10 13Z"/></svg>96</span>
+  <span><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>23</span>
+  <svg viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg>
+</div>
+</article>
+<article class="reply"><div class="avatar">⌁</div><div><b>潮汐手记</b>　<small>@tidal_demo · 32 分钟</small><p>像在等日出。最靠近海面的那一层，是不是还加了一点噪声？</p></div></article>
+<article class="reply"><div class="avatar" style="background:linear-gradient(#7d75ef,#213065)">∿</div><div><b>像素散步</b>　<small>@walk_demo · 47 分钟</small><p>想在我的小屏幕上试试。缩到 320 像素宽也很清楚。</p></div></article>
+<script>
+const ns='http://www.w3.org/2000/svg'
+let seed=720
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+for(let i=0;i<170;i++){
+ const el=document.createElementNS(ns,'circle')
+ el.setAttribute('cx',random()*350);el.setAttribute('cy',random()*100)
+ el.setAttribute('r',.2+random()*.65);el.setAttribute('fill','#defbff');el.setAttribute('opacity',.25+random()*.75)
+ document.getElementById('stars').append(el)
+}
+const colors=['#266487','#18486f','#112f58','#102148','#0b1632']
+for(let j=0;j<5;j++){
+ for(let k=0;k<15;k++){
+  let d=''
+  for(let x=-1;x<=355;x+=1.5){
+   const a=x+k*1.6
+   const y=110+j*21+k*2.2+Math.sin(a/63+j*4)*20+Math.cos(a/30+j)*9+
+     (Math.sin(a/8+j*2)*2+Math.cos(a/3.8)*1.15+Math.sin(a/1.8+j)*.65)*(1-k/14)
+   d+=(d?'L':'M')+x+' '+y.toFixed(1)
+  }
+  const el=document.createElementNS(ns,'path')
+  if(!k){el.setAttribute('fill',colors[j]);d+='V235H-1Z'}
+  else el.setAttribute('fill','none')
+  el.setAttribute('d',d);el.setAttribute('stroke','#7becf9')
+  el.setAttribute('stroke-width', k ? .45 : .9)
+  el.setAttribute('stroke-opacity',k?.35*(1-k/15):.8)
+  document.getElementById('range').append(el)
+ }
+}
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+{
+  "name": "orca-x",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "check": "orca plugin validate . && orca plugin check . && npm run typecheck && npm test",
+    "test": "orca plugin test . && npm run test:panel",
+    "test:panel": "node --test tests/panel.browser.spec.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "typecheck": "orca plugin types . && tsc --noEmit",
+    "demo": "node tools/demo.mjs",
+    "package": "pwsh -NoProfile -File tools/package.ps1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "playwright-core": "1.58.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "x-sidebar",
+  "name": "X 侧栏",
+  "version": "0.1.0",
+  "description": "在 Orca 里浏览 X（原 Twitter）。直达帖子和账号，搜索话题，保存稍后读，按 Esc 临时隐藏。非官方插件，通过本机 Edge 或 Chrome 访问 x.com。",
+  "license": "MIT",
+  "icon": "assets/marketplace/icon.png",
+  "cover": {
+    "path": "assets/marketplace/cover.jpg",
+    "alt": "X 侧栏，支持直达帖子、搜索话题和保存稍后读。右侧为虚构帖子演示。"
+  },
+  "screenshots": [
+    {
+      "path": "assets/marketplace/browse.png",
+      "alt": "快速访问、窄栏内的演示帖子和浅色稍后读列表。",
+      "caption": "输入 @用户名 或粘贴帖子链接，用星标保存到本机。帖子与收藏为演示内容。"
+    },
+    {
+      "path": "assets/marketplace/display.png",
+      "alt": "网页配色与亮度设置、专注模式，以及隐藏后显示的示例代码。",
+      "caption": "按 Alt+F 收起工具栏，按 Esc 隐藏或恢复侧栏内容。帖子为演示内容。"
+    }
+  ],
+  "engines": { "orca": ">=1.4.291" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker/index.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "timeline",
+        "title": "X 侧栏",
+        "ui": "html",
+        "icon": { "mode": "fill", "path": "M2 3h6.8l4.6 6.3L19 3h2.7l-7.1 8 7.4 10h-6.8l-5-6.8L4.1 21H1.4l7.6-8.4L2 3Zm3.9 2 10.3 14h1.9L7.8 5H5.9Z" },
+        "entry": "src/panel/index.html"
+      }
+    ],
+    "commands": [
+      { "id": "xSidebar.hide", "title": "X 侧栏：隐藏 / 恢复" },
+      { "id": "xSidebar.stop", "title": "X 侧栏：关闭后台浏览器" }
+    ],
+    "keybindings": [{ "command": "xSidebar.hide", "key": "ctrl+alt+x" }],
+    "settings": [
+      {
+        "key": "startPage", "title": "启动页面", "type": "string", "default": "home",
+        "description": "仅“继续上次浏览”会保存最近的帖子、账号、列表或搜索链接。不会恢复登录和私信页面。",
+        "enum": ["home", "explore", "bookmarks", "resume"],
+        "enumLabels": ["主页", "探索", "X 书签", "继续上次浏览"]
+      },
+      {
+        "key": "pageTheme", "title": "网页配色偏好", "type": "string", "default": "dark",
+        "description": "通过浏览器告知网页。X 账号自己的显示设置可能优先。",
+        "enum": ["dark", "light", "auto"], "enumLabels": ["深色", "浅色", "跟随 Orca"]
+      },
+      {
+        "key": "zoom", "title": "网页缩放（%）", "type": "integer", "default": 100,
+        "minimum": 70, "maximum": 140, "description": "放大文字或在窄栏里显示更多内容。为保持网页可用，极窄时限制放大。"
+      },
+      {
+        "key": "brightness", "title": "画面亮度（%）", "type": "integer", "default": 100,
+        "minimum": 30, "maximum": 100
+      },
+      { "key": "grayscale", "title": "灰度显示", "type": "boolean", "default": false },
+      {
+        "key": "maskStyle", "title": "隐藏时显示", "type": "string", "default": "code",
+        "enum": ["code", "log", "blank"], "enumLabels": ["示例代码", "模拟日志", "空白"]
+      },
+      {
+        "key": "frameQuality", "title": "画面质量", "type": "integer", "default": 88,
+        "minimum": 40, "maximum": 95, "description": "图片密集时自动调整，以适应侧栏通信上限。"
+      },
+      {
+        "key": "maxFps", "title": "最高帧率", "type": "integer", "default": 12,
+        "minimum": 2, "maximum": 15
+      },
+      {
+        "key": "idleMinutes", "title": "无操作自动关闭（分钟）", "type": "integer", "default": 15,
+        "minimum": 1, "maximum": 120, "description": "关闭后台浏览器，保留专用配置目录。不会关闭手动打开的登录窗口。"
+      },
+      {
+        "key": "browserPath", "title": "浏览器路径", "type": "string", "default": "", "maxLength": 1024,
+        "description": "留空自动查找 Edge / Chrome。仅填写可信浏览器的可执行文件绝对路径，重启后台浏览器生效。"
+      }
+    ]
+  },
+  "capabilities": [{ "kind": "storage:own" }, { "kind": "settings:own" }]
+}
